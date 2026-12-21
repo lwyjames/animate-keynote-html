@@ -232,6 +232,11 @@ def map_tracks(bank, plan, report=None):
         x,y,w,h=box
         out[role]=[[start+t/1000,x+dx*w,y+dy*h,z,a,ry,rz,c*100,'linear']
                    for t,dx,dy,z,a,ry,rz,c in frames]
+    if 'pageForward' in motion['source']:
+        from page_forward import map_page
+        map_page(motion,boxes,out)
+        if report is not None:
+            report.update(profile='page-forward',shadow='black-zero-offset',cssBlurFactor=.4)
     return out
 
 if __name__=='__main__':

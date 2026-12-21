@@ -41,7 +41,10 @@ def build(src,dst):
             if 'type' in s:assert s['text'] and s['type'][0]<s['type'][1],n
             last=-1
             for k in s['keys']:
-                assert 3<=len(k)<=9 and all(math.isfinite(x) for x in k[:8]),(n,k)
+                if len(k)==11:
+                    assert 0<=k[9]<=1 and math.isfinite(k[10]) and k[10]>=0
+                assert (len(k)==11)==(len(s['keys'][0])==11)
+                assert (3<=len(k)<=9 or len(k)==11) and all(math.isfinite(x) for x in k[:8]),(n,k)
                 assert last<k[0]<=data['duration'] and k[0]>=0,(n,k)
                 if len(k)>4:assert 0<=k[4]<=1,(n,k)
                 if len(k)>8:assert k[8] in ['linear','smooth','out','in','hold'],(n,k)

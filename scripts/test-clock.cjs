@@ -18,9 +18,9 @@ const env={document,innerWidth:1280,innerHeight:720,location:{search:'?t=0'},Ima
 env.window=env
 require('node:vm').runInNewContext('var onkeydown,onresize;'+template.split('<script>')[1].split('</script>')[0],env)
 function snapshot(e){
- const {transform,opacity,visibility,clipPath}=e.style
+ const {transform,opacity,visibility,clipPath,boxShadow}=e.style
  assert(!/NaN|Infinity/.test(transform))
- return {ops:e.ops,id:e.id,transform,opacity,visibility,clipPath,text:e.textContent,children:e.children.map(snapshot)}
+ return {ops:e.ops,id:e.id,transform,opacity,visibility,clipPath,boxShadow,text:e.textContent,children:e.children.map(snapshot)}
 }
 setImmediate(()=>{
  const d=env.demo;assert(d.ready)

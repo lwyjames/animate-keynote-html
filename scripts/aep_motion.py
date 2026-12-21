@@ -144,7 +144,7 @@ def layer(tree):
                 info['channels'][target]=[r[:3]+[x[0] for x in r[3:]] for r in rows]
             except ValueError:
                 problems.append('unsupported animated '+prop)
-        elif first(s,'cdat') and (target or name in ('ADBE Position','ADBE Anchor Point','ADBE Vector Ellipse Size','ADBE Vector Fill Color') or name.startswith('ADBE Glo2-')):
+        elif first(s,'cdat') and (target or name in ('ADBE Position','ADBE Anchor Point','ADBE Vector Ellipse Size','ADBE Vector Fill Color') or name.startswith(('ADBE Glo2-', 'ADBE Drop Shadow-'))):
             b=first(s,'cdat')
             dim=get(first(s,'tdb4'),2,'H')
             if not 1<=dim<=4 or len(b)<8*dim:
@@ -189,6 +189,9 @@ def extract(file,req):
     c=found[0]
     a,b=req['startMs'],req['endMs']
     need(0<=a<b<=c['durationMs']+1e-6 and req['roles'])
+    if set(req['roles'])=={'outgoingPage','incomingPage'}:
+        from page_forward import extract_page
+        return extract_page(doc,req)
     tracks={}
     for role,ident in req['roles'].items():
         layers=[l for l in c['layers'] if l['id']==ident]
@@ -215,14 +218,16 @@ def extract(file,req):
     return dict(key=req['key'],scope=req['scope'],source=src,tracks=tracks)
 
 def validate(src,tracks):
-    need(set(src)==set('kind sha256 compId roles startMs endMs fps verified'.split()) and
+    page='pageForward' in src
+    extra={'pageForward'} if page else set()
+    need(set(src)==set('kind sha256 compId roles startMs endMs fps verified'.split())|extra and
          src['verified'] is True and re.fullmatch('[a-f0-9]{64}',src['sha256']))
     a,b=src['startMs'],src['endMs']
     need(0<=a<b and 0<src['fps']<=1000 and type(src['compId']) is int)
     need(tracks and len(set(src['roles'].values()))==len(tracks) and set(tracks)==set(src['roles']) and all(type(v) is int for v in src['roles'].values()))
     animated=False
     for role,ch in tracks.items():
-        need(re.fullmatch(r'[A-Za-z0-9一-鿿][A-Za-z0-9一-鿿._+-]{0,47}',role) and set(ch)<=set(CHANNELS.values()))
+        need(re.fullmatch(r'[A-Za-z0-9一-鿿][A-Za-z0-9一-鿿._+-]{0,47}',role) and set(ch)<=set(CHANNELS.values())|({'shadowAlpha','softnessW'} if page else set()))
         for k,v in ch.items():
             if isinstance(v,list):
                 prev=a-1e-5
@@ -235,6 +240,9 @@ def validate(src,tracks):
                     prev=t
                 animated |= len(v)>1
             else: need(math.isfinite(v))
+    if page:
+        from page_forward import verify
+        verify(src,tracks)
     need(animated,'没有可用的动态轨迹')
 
 def at(rows,t):
