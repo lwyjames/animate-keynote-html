@@ -1,5 +1,5 @@
 {
-  "title":"Demo","duration":12,"background":"#f8f7f4",
+  "title":"Demo","duration":12,"background":"#FFFFFF",
   "assets":{"source":"confirmed-device.png"},
   "layers":[
     {"id":"device","size":[540,920],"asset":"source","keys":[[0,0,0,1],[3,0,0,1],[4,0,0,1.3],[8,0,0,1.3],[9,0,0,1]]}

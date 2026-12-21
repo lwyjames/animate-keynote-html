@@ -10,7 +10,7 @@ def has_longshot(layers):
 def build(src,dst):
     src,dst=Path(src),Path(dst)
     data=json.loads(src.read_text(encoding='utf8'))
-    for k,v in dict(width=1920,height=1080,fps=30,title=src.stem,background='#f8f7f4',assets={}).items():data.setdefault(k,v)
+    for k,v in dict(width=1920,height=1080,fps=30,title=src.stem,background='#FFFFFF',assets={}).items():data.setdefault(k,v)
     assert all(data[k]>0 for k in ['width','height','fps','duration'])
     # Optional placement of standalone system bars and cropped page assets.
     if has_placement(data['layers']):
