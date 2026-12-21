@@ -1,0 +1,14 @@
+interface:
+  display_name: 发布会 HTML 动画导演
+  short_description: 用 UX 双格式原稿制作离线 HTML 动画，支持 AEP 与实机录屏动效
+  default_prompt: 请用 $animate-keynote-html 先确认时长、设备与分镜，再一次核对机框、同版 PNG 和 SVG、可选录屏及
+    AEP，复用已核验动效，先交离线 HTML，确认后按需导出视频。
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true

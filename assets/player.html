@@ -1,0 +1,118 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Demo</title>
+<style>
+*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#111}body{display:grid;place-items:center;font-family:"HarmonyOS Sans SC","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif}
+#stage,.layer{position:absolute;transform-origin:50% 50%;pointer-events:none}#stage{overflow:hidden;isolation:isolate}
+.layer{left:50%;top:50%;background-size:100% 100%;background-repeat:no-repeat;white-space:pre;line-height:1.26;display:flex;align-items:center;justify-content:center}
+</style>
+<div id="stage"></div>
+<script id="score" type="application/json">__SCORE__</script>
+<script>
+'use strict';
+const score=JSON.parse(document.querySelector('#score').textContent), stage=document.querySelector('#stage');
+const {width:W,height:H,duration:D,fps}=score;
+document.title=score.title;
+Object.assign(stage.style,{left:'50%',top:'50%',marginLeft:-W/2+'px',marginTop:-H/2+'px',width:W+'px',height:H+'px',background:score.background});
+function fit(){stage.style.transform='scale('+Math.min(innerWidth/W,innerHeight/H)+')'}
+onresize=fit;fit();
+const cache={}, layers=[], ids={};
+const ready=Object.entries(score.assets).map(([id,src])=>{
+ const im=new Image(); im.src=src; cache[id]=im; return im.decode()
+});
+// Long screenshots use native source pixels. Only a screen-sized canvas is displayed.
+function mountLong(el,c){
+ const canvas=document.createElement('canvas'), ctx=canvas.getContext('2d');
+ const {width:w,height:h,screen:H,top:T,bottom:B}=c, V=H-T-B,L=h-T-B;
+ canvas.width=w;canvas.height=H;Object.assign(canvas.style,{display:'block',width:'100%',height:'100%'});
+ el.appendChild(canvas);
+ function copy(y,len,to,width=w){
+  if(width<=0)return;
+  while(len>0){
+   const i=Math.floor(y/2048),sy=y%2048,n=Math.min(2048-sy,len);
+   ctx.drawImage(cache[c.tiles[i]],0,sy,width,n,0,to,width,n);
+   len-=n;to+=n;y+=n;
+  }
+ }
+ function offset(t){
+  const a=c.scroll;
+  let n=0;while(n+1<a.length&&a[n+1][0]<=t)n++;
+  const f=a[n],g=a[n+1];
+  if(!g||t<=f[0])return f[1];
+  return f[1]+(g[1]-f[1])*ease[g[2]||'linear']((t-f[0])/(g[0]-f[0]));
+ }
+ // Precompute automatic follow segments, including interrupted movement.
+ const events=[],speed=c.follow||0;
+ function follow(t,e){
+  if(!e)return 0;
+  return speed?e.from+(e.to-e.from)*ease.smooth(Math.min(1,Math.max(0,(t-e.t)/speed))):e.to;
+ }
+ for(const [y,steps] of c.lines||[]){
+  const t=steps.find(k=>k[1]>0)[0];
+  events.push({t,from:follow(t,events[events.length-1]),to:Math.min(L-V,Math.max(0,y+(c.gap||0)-V))});
+ }
+ let old='';
+ return t=>{
+  let full=L,part=0,until=L,active;
+  if(c.mode==='stream'){
+   full=c.start;until=full;
+   for(let j=0;j<c.lines.length;j++){
+    const [end,steps]=c.lines[j];if(steps[0][0]>t)break;
+    until=end;part=0;
+    for(const [at,x] of steps){if(at>t)break;part=Math.floor(x)}
+    if(part>0)active=events[j];
+    if(part<w)break;
+    full=end;part=0;
+   }
+  }
+  const y=Math.max(0,Math.min(L-V,Math.round(c.scroll?offset(t):follow(t,active))));
+  const state=[y,full,part,until].join(',');
+  if(old===state)return;old=state;
+  ctx.clearRect(0,0,w,H);
+  copy(0,T,0);copy(h-B,B,H-B);
+  if(c.mode==='stream'){
+   if(c.background)ctx.drawImage(cache[c.background],0,T,w,V);
+   else {ctx.fillStyle=c.paper;ctx.fillRect(0,T,w,V)}
+  }
+  const cut=Math.max(0,Math.min(V,full-y));
+  copy(T+y,cut,T);
+  if(part>0)copy(T+y+cut,Math.max(0,Math.min(V-cut,until-y-cut)),T+cut,part);
+ };
+}
+function mount(spec,parent){
+ const el=document.createElement('div');el.className='layer';el.id=spec.id;ids[el.id]=el;parent.appendChild(el);
+ const [w,h]=spec.size;Object.assign(el.style,{width:w+'px',height:h+'px',marginLeft:-w/2+'px',marginTop:-h/2+'px'},spec.style||{});
+ if(spec.asset)el.style.backgroundImage='url("'+cache[spec.asset].src+'")';
+ if(spec.text)el.textContent=spec.text;
+ const keys=spec.keys.map(k=>[k[0],k[1],k[2],k[3]??1,k[4]??1,k[5]??0,k[6]??0,k[7]??100,k[8]??'smooth']);
+ layers.push({el,keys,spec,paint:spec.longShot?mountLong(el,spec.longShot):null});(spec.children||[]).forEach(c=>mount(c,el));
+}
+const ease={linear:p=>p,smooth:p=>p*p*p*(10+p*(6*p-15)),out:p=>1-(1-p)**4,in:p=>p**3,hold:p=>p===1?1:0};
+score.layers.forEach(s=>mount(s,stage));
+let time=0,playing=false,epoch=0,raf=0;
+function draw(t){
+ time=Math.min(D,Math.max(0,t));
+ for(const {el,keys:k,spec,paint} of layers){
+  if(paint && window.demo.ready)paint(time);
+  let i=0;while(i+1<k.length&&time>=k[i+1][0])i++;
+  const a=k[i],b=k[i+1]||a;
+  const p=a===b?0:ease[b[8]](Math.max(0,(time-a[0])/(b[0]-a[0])));
+  const v=j=>a[j]+(b[j]-a[j])*p;
+  el.style.transform='translate('+v(1)+'px,'+v(2)+'px) scale('+v(3)+')'+(v(5)?' perspective(1450px) rotateY('+v(5)+'deg)':'')+(v(6)?' rotate('+v(6)+'deg)':'');
+  el.style.opacity=v(4);el.style.visibility=v(4)<.0001?'hidden':'inherit';
+  el.style.clipPath=v(7)>99.999?'none':'inset(0 '+(100-v(7))+'% 0 0)';
+  if(spec.number){const [start,end,from,to,prefix='']=spec.number;const n=Math.round(from+(to-from)*ease.smooth(Math.max(0,Math.min(1,(time-start)/(end-start)))));el.textContent=(n>0?prefix:'')+n}
+  if(spec.type){const [start,end]=spec.type,letters=Array.from(spec.text);el.textContent=letters.slice(0,Math.round(letters.length*Math.max(0,Math.min(1,(time-start)/(end-start))))).join('')}
+ }
+}
+function pause(){playing=false;cancelAnimationFrame(raf)}
+function seek(t){pause();draw(t)}
+function tick(now){if(!playing)return;draw((now-epoch)/1000);if(time<D)raf=requestAnimationFrame(tick);else pause()}
+function play(){if(playing)return;if(time>=D)draw(0);epoch=performance.now()-time*1000;playing=true;raf=requestAnimationFrame(tick)}
+function replay(){seek(0);play()}
+window.demo={play,pause,seek,replay,duration:D,fps,get time(){return time},get playing(){return playing},ready:false};
+onkeydown=e=>{if(e.code==='Space')playing?pause():play();else if(e.code==='Home'||e.code==='KeyR')replay();else if(e.code==='ArrowRight'||e.code==='ArrowLeft')seek(time+(e.code==='ArrowRight'?1:-1)*(e.shiftKey?1/fps:1));else return;e.preventDefault()};
+document.onclick=()=>playing?pause():play();
+const param=new URLSearchParams(location.search);
+draw(0);
+Promise.all([...ready,document.fonts.ready]).then(()=>{demo.ready=true;seek(Number(param.get('t'))||0);if(!param.has('t'))play()});
+</script></html>

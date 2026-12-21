@@ -1,0 +1,20 @@
+{
+  "schema": "keynote-curves/1",
+  "source": "用户提供的动效曲线与弹簧参数表",
+  "bezier": {
+    "B01": {"name":"标准曲线","points":[0.4,0,0.2,1]},
+    "B02": {"name":"减速曲线","points":[0,0,0.2,1]},
+    "B03": {"name":"加速曲线","points":[0.4,0,1,1]},
+    "B04": {"name":"阻尼曲线","points":[0.2,0,0.2,1]},
+    "B05": {"name":"急缓曲线","points":[0,0,0,1]},
+    "B06": {"name":"锐利曲线","points":[0.33,0,0.67,1]},
+    "B07": {"name":"节奏曲线","points":[0.7,0,0.2,1]},
+    "B08": {"name":"平滑曲线","points":[0.4,0,0.4,1]}
+  },
+  "spring": {
+    "P01": {"name":"跟手弹簧","model":"responsiveSpringMotion","response":0.15,"dampingFraction":0.86,"overlapDuration":0.25},
+    "P02": {"name":"离手弹簧","model":"springMotion","response":0.55,"dampingFraction":0.825,"overlapDuration":0},
+    "P03": {"name":"插值弹簧","model":"interpolatingSpring","required":["velocity","mass","stiffness","damping"]}
+  },
+  "screening": {"minSamples":7,"maxGapFraction":0.25,"maxRMSE":0.02,"maxAbs":0.04,"minLead":0.003,"maxPeakShiftFrames":1}
+}
