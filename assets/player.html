@@ -89,6 +89,14 @@ function mount(spec,parent){
 const ease={linear:p=>p,smooth:p=>p*p*p*(10+p*(6*p-15)),out:p=>1-(1-p)**4,in:p=>p**3,hold:p=>p===1?1:0};
 score.layers.forEach(s=>mount(s,stage));
 let time=0,playing=false,epoch=0,raf=0;
+function windowClip(rows,t,[W,H]){
+ let lo=0,hi=rows.length;
+ while(lo+1<hi){const m=(lo+hi)>>1;if(rows[m][0]<=t)lo=m;else hi=m}
+ const a=rows[lo],b=rows[lo+1]||a;
+ const u=a===b?0:Math.max(0,(t-a[0])/(b[0]-a[0]));
+ const [x,y,w,h,r]=[1,2,3,4,5].map(j=>a[j]+(b[j]-a[j])*u);
+ return 'inset('+[y-h/2,W-x-w/2,H-y-h/2,x-w/2].map(v=>v+'px').join(' ')+' round '+r+'px)';
+}
 function draw(t){
  time=Math.min(D,Math.max(0,t));
  for(const {el,keys:k,spec,paint} of layers){
@@ -100,7 +108,7 @@ function draw(t){
   el.style.transform='translate('+v(1)+'px,'+v(2)+'px) scale('+v(3)+')'+(v(5)?' perspective(1450px) rotateY('+v(5)+'deg)':'')+(v(6)?' rotate('+v(6)+'deg)':'');
   if(a[9]!=null)el.style.boxShadow='0 0 '+v(10)+'px rgba(0,0,0,'+v(9)+')';
   el.style.opacity=v(4);el.style.visibility=v(4)<.0001?'hidden':'inherit';
-  el.style.clipPath=v(7)>99.999?'none':'inset(0 '+(100-v(7))+'% 0 0)';
+  el.style.clipPath=spec.windowRects?windowClip(spec.windowRects,time,spec.size):v(7)>99.999?'none':'inset(0 '+(100-v(7))+'% 0 0)';
   if(spec.number){const [start,end,from,to,prefix='']=spec.number;const n=Math.round(from+(to-from)*ease.smooth(Math.max(0,Math.min(1,(time-start)/(end-start)))));el.textContent=(n>0?prefix:'')+n}
   if(spec.type){const [start,end]=spec.type,letters=Array.from(spec.text);el.textContent=letters.slice(0,Math.round(letters.length*Math.max(0,Math.min(1,(time-start)/(end-start))))).join('')}
  }

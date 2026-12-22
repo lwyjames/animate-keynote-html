@@ -39,6 +39,18 @@ def build(src,dst):
             if 'asset' in s:assert s['asset'] in data['assets'],n
             if 'number' in s:assert len(s['number']) in (4,5) and s['number'][0]<s['number'][1],n
             if 'type' in s:assert s['text'] and s['type'][0]<s['type'][1],n
+            if 'windowRects' in s:
+                rows=s['windowRects']
+                if not isinstance(rows,list) or len(rows)<2 or any(len(k)>7 and k[7]!=100 for k in s['keys']):
+                    raise ValueError(f'{n} 动态窗口需独立使用，不可叠加横向裁切')
+                prev=-1
+                for row in rows:
+                    if len(row)!=6 or not all(math.isfinite(x) for x in row):
+                        raise ValueError(f'{n} 窗口必须为六个有限数值')
+                    t,x,y,w,h,r=row
+                    if not (0<=t<=data['duration'] and prev<t and min(w,h)>0 and 0<=r<=min(w,h)/2+1e-7):
+                        raise ValueError(f'{n} 窗口时间、尺寸或圆角无效')
+                    prev=t
             last=-1
             for k in s['keys']:
                 if len(k)==11:
