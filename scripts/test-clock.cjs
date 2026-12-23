@@ -38,6 +38,7 @@ setImmediate(()=>{
  key('ArrowRight',true);assert.equal(d.time,1/d.fps)
  key('ArrowLeft');assert.equal(d.time,0)
  console.log('PASS clock, seek, controls. Logic only, no browser or pixel validation.',d.duration,d.fps)
+ if(process.argv[3]==='--touch') return require('./touch-check.cjs')(d,stage,data,process.argv.slice(4))
  if(process.argv[3]==='--motion'){
   require('./motion-trace.cjs')(d,stage,process.argv.slice(4))
   return

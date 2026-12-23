@@ -14,6 +14,8 @@ p.add_argument('--trigger',choices=['tap','auto','external'],required=True)
 p.add_argument('--seconds',type=float,required=True)
 p.add_argument('--split',action='store_true',help='use a left-to-right reveal for a comparison')
 a=p.parse_args()
+if a.trigger=='tap' and a.focus is None:
+    p.error('请先向用户确认点击位置，再用 --focus x y 指定落点。')
 assert a.html.suffix.lower()=='.html'
 assert a.seconds>0 and all(0<=u<=1 for u in (a.focus or (.5,.5)))
 with Image.open(a.before) as im:w,h=im.size
@@ -36,7 +38,7 @@ if a.focus and not a.steady and zoom>1:
 reveal=keys((0,0,0,1,1,0,0,0),(.515,0,0,1,1,0,0,0),(.63,0,0)) if a.split else keys((0,0,0,1,0),(.515,0,0,1,0),(.54,0,0))
 children=[state('before',[[0,0,0]]),state('after',reveal)]
 if a.trigger=='tap':
-    children.append(dict(id='touch',size=[54,54],keys=keys((0,x,y,1,0),(.48,x,y,1,0),(.505,x,y,.78,1),(.535,x,y,1.1,0)),style=dict(background='#26314455',border='2px solid white',borderRadius='50%')))
+    children.append(dict(id='touch',size=[34,34],keys=keys((0,x,y,1,0),(.48,x,y,1,0),(.505,x,y,.78,1),(.535,x,y,1.1,0)),style=dict(background='rgba(255,255,255,.74)',border='1.5px solid rgba(60,60,60,.32)',borderRadius='50%')))
 layers=[dict(id='device',size=[W,H],keys=cam,children=children)]
 for n,t,ks in [('headline',a.title,keys((.16,-465,35,1,0),(.29,-465,0),(.53,-465,0),(.61,-465,-28,1,0))),('benefit',a.result,keys((.61,-465,30,1,0),(.73,-465,0)))]:
     if not t:continue
