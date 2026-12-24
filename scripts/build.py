@@ -7,15 +7,28 @@ def has_placement(layers):
 def has_longshot(layers):
     return any('longShot' in layer or has_longshot(layer.get('children',[])) for layer in layers)
 
+def check_presentation(data):
+    missing=[]
+    if data.get('background') not in ('#000000','#FFFFFF','#ffffff'):
+        missing.append('舞台背景（纯黑 #000000 或纯白 #FFFFFF）')
+    if data.get('cameraMode') not in ('motion','fixed'):
+        missing.append('镜头（带运镜 motion 或固定镜头 fixed）')
+    if missing:
+        raise ValueError('制作前须让用户明确选择'+'、'.join(missing))
+    data['background']=data['background'].upper()
+
 def build(src,dst):
     src,dst=Path(src),Path(dst)
     data=json.loads(src.read_text(encoding='utf8'))
-    for k,v in dict(width=1920,height=1080,fps=30,title=src.stem,background='#FFFFFF',assets={}).items():data.setdefault(k,v)
+    check_presentation(data)
+    for k,v in dict(width=1920,height=1080,fps=30,title=src.stem,assets={}).items():data.setdefault(k,v)
     assert all(data[k]>0 for k in ['width','height','fps','duration'])
     # Optional placement of standalone system bars and cropped page assets.
     if has_placement(data['layers']):
         from ux_placement import resolve_placements
         resolve_placements(data,src.parent)
+    from dynamic_content import resolve_content
+    resolve_content(data)
     if has_longshot(data['layers']):
         from longshot import prepare
         strips=prepare(data,src.parent)
@@ -65,6 +78,13 @@ def build(src,dst):
             check(s.get('children',[]))
     check(data['layers'])
     template=(Path(__file__).resolve().parents[1]/'assets/player.html').read_text(encoding='utf8')
+    # The single-device template carries the entire camera transform on this layer.
+    if len(data['layers'])==1 and data['layers'][0]['id']=='device':
+        poses={(k[1],k[2],k[3] if len(k)>3 else 1,k[5] if len(k)>5 else 0,k[6] if len(k)>6 else 0)
+               for k in data['layers'][0]['keys']}
+        if (len(poses)>1) != (data['cameraMode']=='motion'):
+            raise ValueError('整机关键帧与已选镜头不一致，请按分镜调整 device 层，保留屏内动效。')
+    template=template.replace('__STAGE_COLOR__',data['background'])
     dst.write_text(template.replace('__SCORE__',json.dumps(data,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c')),encoding='utf8')
     print(dst,dst.stat().st_size,'bytes',len(ids),'layers')
 if __name__=='__main__':

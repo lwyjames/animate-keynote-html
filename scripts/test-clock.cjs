@@ -2,9 +2,13 @@
 const fs=require('node:fs'),assert=require('node:assert/strict'),path=require('node:path');
 const template=fs.readFileSync(path.join(__dirname,'../assets/player.html'),'utf8')
 const file=fs.readFileSync(process.argv[2],'utf8')
-const [head,tail]=template.split('__SCORE__')
+const color=['#000000','#FFFFFF'].find(c=>file.startsWith(template.split('__SCORE__')[0].replace('__STAGE_COLOR__',c)))
+assert(color,'Use the matching player template and a confirmed stage color')
+const [head,tail]=template.replace('__STAGE_COLOR__',color).split('__SCORE__')
 assert(file.startsWith(head)&&file.endsWith(tail),'Use the matching player template')
 const json=file.slice(head.length,-tail.length), data=JSON.parse(json)
+assert.equal(data.background,color)
+assert(['fixed','motion'].includes(data.cameraMode))
 for(const v of Object.values(data.assets))assert(/^data:image\/.+;base64,/.test(v))
 class Elem{
  constructor(){this.style={};this.children=[]}

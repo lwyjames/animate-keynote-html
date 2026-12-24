@@ -4,7 +4,7 @@
 
 ## 使用条件
 
-先确认总时长、分镜与机框，核对每镜用户截图，并完成相关系统动效的工程解析、录屏分析或库条目核对。只把截图及授权的非录屏素材加入 assets。录屏画面、音轨、截图帧和录屏裁片都不打包。assets/start.json 仅演示时间表结构。把 confirmed-device.png 换为用户截图与已确认机框的合成图，按实际比例填写 size，按确认的分镜替换示例的时长与时间点。禁止生成替代 UX。下列 text、type、number 等可选能力仅在用户明确要求额外文案或动画且来源明确时使用，不据此填补截图缺口。title 元数据只用于浏览器标签页。
+先让用户选定背景和镜头，再确认总时长、分镜与机框，核对每镜用户截图，并完成相关系统动效的工程解析、录屏分析或库条目核对。只把截图及授权的非录屏素材加入 assets。录屏画面、音轨、截图帧和录屏裁片都不打包。assets/start.json 仅演示时间表结构。把 confirmed-device.png 换为用户截图与已确认机框的合成图，按实际比例填写 size，按确认的分镜替换示例的时长与时间点。禁止生成替代 UX。按 [动态内容增补](dynamic-content.md) 使用有依据的可变值或用户明确指定的文案。text、type、number 不用于虚构缺失界面。整组瞬切可用 contentEvents。title 元数据只用于浏览器标签页。
 
 ## 小白点绘制
 
@@ -24,7 +24,7 @@
 
 ## 数据
 
-- 顶层 duration 必填，单位秒。可选 title、width、height、fps（默认 30，用于逐帧和导出）、background（CSS 背景）、assets（名称到本地 PNG、JPEG、SVG、WebP、AVIF 路径的映射）。SVG 必须自包含。实际播放按浏览器刷新推进。
+- 顶层必填 duration（秒）、background（纯黑 `#000000` 或纯白 `#FFFFFF`）、cameraMode（带运镜 `motion` 或固定镜头 `fixed`）。后两项只能按用户选择填写，旧项目也须核实后回填。模板留空，带运镜时为整机添加相应关键帧，固定镜头时锁定整机变换。可选 title、width、height、fps（默认 30，用于逐帧和导出）、assets（名称到本地 PNG、JPEG、SVG、WebP、AVIF 路径的映射）。SVG 必须自包含。实际播放按浏览器刷新推进。
 - layers 依次从底到顶。图层字段 id 唯一、size 为 [宽,高]、keys 为递增关键帧数组。可选 asset 引用素材名，text 为纯文字，style 是驼峰 CSS 属性映射，children 为子层数组。图片默认拉伸到容器，先配齐比例或用 backgroundSize 和 backgroundPosition。style 不要覆盖播放器自身的 transform、opacity、clipPath 或定位属性。容器裁切可用 overflow hidden 和 borderRadius。type 为 [起始秒,结束秒] 时对 text 逐字显示，固定左边界并预排换行。
 - 关键帧为 [秒, x, y, 缩放, 透明度, Y轴旋转角, 平面旋转角, 从左可见百分比, 到达此帧的缓动]。只需前三项。坐标相对父层中心，右下为正。省略项每帧独立回到 1、1、0、0、100、smooth。还可选 in、out、linear、hold。首帧前保持首值，末帧后保持末值。隐入和退出要明确透明度零的时间点。影子放在圆角裁切层之外。
 - 以 440×744 屏幕为例，点击 (320,550) 的触点在屏幕子层用 (100,178)。推近时令父层移动到 (-100z,-178z)，触点就在舞台中央。高分屏素材按逻辑尺寸布局。以完整设备为素材时先测开孔映射。
@@ -49,10 +49,10 @@
 此脚本的预置切换和触点只用于已确认的展示性对照。系统动效使用工程曲线或录屏测量值另行构建，禁止把预置切换当作还原。
 
 ```sh
-python3 scripts/quick.py before.png after.png draft.html --focus 0.74 0.82 --trigger tap --seconds 12
+python3 scripts/quick.py before.png after.png draft.html --background "$BACKGROUND" --camera "$CAMERA" --focus 0.74 0.82 --trigger tap --seconds 12
 ```
 
-依赖 Pillow。使用尺寸相同、取景对齐、四周透明且已裁去多余空白的整机 PNG。生成可编辑的 draft.json 和内联 HTML。默认机位固定。需要突出局部时使用 --focus 触发一次推近和按需回到全景，坐标是从输入图左上起算的宽高比例，指定触点但无需推拉时加 --steady。核对焦点准确落在目标上。tap 必须提供已核实的 --focus，缺位置先问用户。tap 画小白点，auto 与 external 不画。外设触发仅在分镜确认后加入约定的外设图层，不擅自补入人物、手部或环境。仅在对照能解释价值时加 --split。--seconds 使用用户确认的时长，--trigger 使用已确认的触发方式。默认设备居中，无外部文字。仅当用户明确要求时按需传入 --title 或 --result，分别开启对应的框外标题或结果文案。起稿支持同范围局部变化，有位移动作或真实组件展开时根据用户提供的截图拆分和插值，缺少关键状态时请用户补图，替换默认的快速切换。不同机框或外轮廓先对齐，避免叠影。修改 JSON 后用 build.py 重新构建。
+依赖 Pillow。使用尺寸相同、取景对齐、四周透明且已裁去多余空白的整机 PNG。生成可编辑的 draft.json 和内联 HTML。必须根据已确认选择设置 BACKGROUND（black 或 white）和 CAMERA（motion 或 fixed）。带运镜时向 --focus 传入分镜焦点，固定镜头时该参数只定位触点，不触发推拉。坐标是从输入图左上起算的宽高比例。核对焦点准确落在目标上。tap 必须提供已核实的 --focus，缺位置先问用户。tap 画小白点，auto 与 external 不画。外设触发仅在分镜确认后加入约定的外设图层，不擅自补入人物、手部或环境。仅在对照能解释价值时加 --split。--seconds 使用用户确认的时长，--trigger 使用已确认的触发方式。默认设备居中，无外部文字。仅当用户明确要求时按需传入 --title 或 --result，分别开启对应的框外标题或结果文案。起稿支持同范围局部变化，有位移动作或真实组件展开时根据用户提供的截图拆分和插值，缺少关键状态时请用户补图，替换默认的快速切换。不同机框或外轮廓先对齐，避免叠影。修改 JSON 后用 build.py 重新构建。
 
 ## 动态圆角窗口
 
