@@ -38,7 +38,7 @@ python3 "$SKILL_DIR/scripts/aep_motion.py" "$AEP" > inspect.json
 先读 [动效库](motion-bank.md)。仅分析用 inspect 即可。要生成时间表或命名，在工作副本上执行以下命令。仅本次使用时可用临时空库，不写回。选层按从底到顶排列。selection.json 示例仅展示字段，所有值从本次工程及已确认条件获得。
 
 ```json
-{"key":"M001@v01","scope":{"system":"Design","component":"按钮","phase":"呼吸","trigger":"来电","layout":"非锁屏","anchor":"中心","variant":"设计稿"},"sha256":"工程摘要","compId":1,"roles":{"halo":2,"button":1},"startMs":0,"endMs":1000,"reviewed":true}
+{"key":"M904@v01","scope":{"system":"Design","component":"按钮","phase":"呼吸","trigger":"来电","layout":"非锁屏","anchor":"中心","variant":"设计稿"},"sha256":"工程摘要","compId":1,"roles":{"halo":2,"button":1},"startMs":0,"endMs":1000,"reviewed":true}
 ```
 
 - 先核对再设 reviewed。仅设计稿可用 Design 表示设计环境，不代表任何实际 OS 版本。未知设备实现不强行匹配。roles 只存中性角色与数字 ID。所选层须覆盖整段且全部关键帧在范围内，复杂工程请独立导出目标阶段或使用录屏。

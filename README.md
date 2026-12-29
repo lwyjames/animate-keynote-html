@@ -1,38 +1,38 @@
-# 发布会 HTML 动画导演
+# 演示动画
 
-`animate-keynote-html` — 从目标功能录屏或功能描述出发，先选背景与镜头，再确认分镜与素材，制作可离线播放的发布会级手机 UX HTML 动画，仅在明确要求时导出 MP4。
+把操作流程与同版 UX 做成可离线播放、可按镜号修改的演示。目录名为 `animate-keynote-html`。保留全部相对路径，按宿主支持的方式导入 [SKILL.md](SKILL.md) 所在目录。仅具对话能力时可以梳理分镜，执行构建、检查和导出需文件与脚本环境。
 
-## 工作流指导书
+[基础工作流](docs/发布会HTML动画制作工作流指导书.md) · [进阶工作流](docs/发布会HTML动画制作工作流指导书（进阶版）.md) · [更新日志](CHANGELOG.md)
 
-- [发布会 HTML 动画制作工作流指导书](docs/%E5%8F%91%E5%B8%83%E4%BC%9AHTML%E5%8A%A8%E7%94%BB%E5%88%B6%E4%BD%9C%E5%B7%A5%E4%BD%9C%E6%B5%81%E6%8C%87%E5%AF%BC%E4%B9%A6.md)：基础制作流程。
-- [发布会 HTML 动画制作工作流指导书（进阶版）](docs/%E5%8F%91%E5%B8%83%E4%BC%9AHTML%E5%8A%A8%E7%94%BB%E5%88%B6%E4%BD%9C%E5%B7%A5%E4%BD%9C%E6%B5%81%E6%8C%87%E5%AF%BC%E4%B9%A6%EF%BC%88%E8%BF%9B%E9%98%B6%E7%89%88%EF%BC%89.md)：多设备、复杂 UX、AEP 工程、个人动效库、运镜与版本管理。
+## 试一句
 
-## 更新日志
+> 请做 6 秒发布会演示，纯黑背景，固定镜头。点开清单后停留 2 秒。打开动作按录屏还原，勾选后的短暂强调请原创。先列分镜和缺少的素材。
 
-查看 [CHANGELOG.md](CHANGELOG.md)，了解各次功能、制作规则和指导书更新。
+录屏用于行为依据。正式屏幕用同版 SVG 和 PNG。机框与单供组件由项目提供，嵌在原稿的系统栏保留原位。只做屏内母版可以跳过舞台两项选择。默认静音。Mac 预演可按需使用用户提供并授权的对词音轨。
 
-## 本次更新
+## 运行与依赖
 
-- 制作前必选舞台背景（纯黑或纯白）和镜头（带运镜或固定镜头）。两项都选齐后才进入分镜与制作。
-- [动态内容增补](references/dynamic-content.md)支持推荐短语、计时和进度随事件更新。进阶版指导书提供完整示例。
-- 默认只交付离线 HTML。需要 MP4 时明确指定要导出的版本。
+| 任务 | 按需准备 |
+| --- | --- |
+| 基本 HTML 与屏内母版 | Python 3.10+，输入为本地可信项目，简单图层无需联网 |
+| [双格式核验](references/paired-ux.md) 与长图 | Pillow，SVG 渲染使用 resvg、rsvg-convert 或 Inkscape 等可用后端，需匹配字体 |
+| [动效复用](references/motion-bank.md) | [只读初始库](assets/发布会系统动效库.json)，真实录屏分析需 FFmpeg 和 ffprobe，工程核对见 [AEP](references/aep.md) |
+| [试播与导出](references/review.md) | Node.js 18+ 核对时钟，Python Playwright 和 Chromium 试播，可用 CHROMIUM_PATH 指定程序。静音 MP4 另需支持 libx264 的 FFmpeg |
+| [Mac Keynote](references/keynote-mac.md) | Python、Pillow、Bash 制作生成包。运行需要装有 Keynote 的 Mac 并允许自动化 |
+| [多端交接](references/screen-master.md) | 协议与读取器随附，其他工作流可选。单供组件可按项目规范定位 |
 
-## 使用方式
+## 独立检查
 
-将本仓库作为一个完整的 Agent Skill 使用，保留目录结构。在支持 Agent Skills 的环境中安装或加载本目录，从 [SKILL.md](SKILL.md) 开始；在 ChatGPT 中可通过 @发布会 HTML 动画导演 调用已安装的个人技能。
+```sh
+python3 scripts/motion_bank.py check assets/发布会系统动效库.json
+```
 
-## 仓库结构
+初始快照含 M001@v01 和 M002@v01。缺少匹配条件时只补对应证据。更新动效请另建项目副本。按 [播放器](references/player.md) 准备舞台工程，输出路径选新版本。
 
-| 路径 | 用途 |
-|---|---|
-| SKILL.md | 核心工作流与执行要求 |
-| agents/ | 技能展示与调用配置 |
-| assets/ | 离线播放器模板、曲线参数、UX 核对表 |
-| references/ | 分镜、设备、动效、工程解析、验收等详细规范 |
-| scripts/ | 动效解析、匹配、构建、核对和测试工具 |
-| docs/ | 基础版与进阶版工作流指导书 |
-| CHANGELOG.md | 历次公开更新记录 |
+```sh
+python3 scripts/build.py stage.json stage.html
+node scripts/test-clock.cjs stage.html
+python3 scripts/check.py stage.html --width 1280 --out frames
+```
 
-制作环境的依赖与可选工具按 [技术选型与工具自动调用](references/tools.md) 检查。仓库附带[发布会系统动效库](assets/%E5%8F%91%E5%B8%83%E4%BC%9A%E7%B3%BB%E7%BB%9F%E5%8A%A8%E6%95%88%E5%BA%93.json)的公开快照，收录「来电接听按钮呼吸」（M001@v01）和「UX页面标准转场－前进」（M002@v01），均为 AEP 设计版。可在核对适用条件后直接复用，亦可经用户授权将其复制为新个人库的初始版本；已有个人库不自动覆盖或合并。个人动效库由各使用者独立维护，本仓库不包含原始 AEP、项目录屏或 UX 原稿。
-
-发布基线：2026-12-24。
+独立渲染屏幕时按 [母版封装](references/screen-master.md) 生成无舞台工程和事件清单，再执行 `python3 scripts/build.py screen.json master.html --screen events.json`。验证触点、结果和跨设备响应。母版、舞台与原生放映分别记录验收结果。

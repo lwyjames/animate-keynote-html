@@ -17,10 +17,19 @@ def check_presentation(data):
         raise ValueError('制作前须让用户明确选择'+'、'.join(missing))
     data['background']=data['background'].upper()
 
-def build(src,dst):
+def build(src,dst,*,master=None):
     src,dst=Path(src),Path(dst)
     data=json.loads(src.read_text(encoding='utf8'))
-    check_presentation(data)
+    if master is None:
+        check_presentation(data)
+    else:
+        from screen_master import validate, check
+        validate(master)
+        check('cameraMode' not in data and data.get('background','transparent')=='transparent',
+              '请先从图层工程移除舞台和运镜')
+        check([data['width'],data['height']]==master['screen'] and data['duration']==master['duration']
+              and data.get('fps',30)==master['fps'], '清单与播放器尺寸或时钟不符')
+        data['background']='transparent'
     for k,v in dict(width=1920,height=1080,fps=30,title=src.stem,assets={}).items():data.setdefault(k,v)
     assert all(data[k]>0 for k in ['width','height','fps','duration'])
     # Optional placement of standalone system bars and cropped page assets.
@@ -79,14 +88,24 @@ def build(src,dst):
     check(data['layers'])
     template=(Path(__file__).resolve().parents[1]/'assets/player.html').read_text(encoding='utf8')
     # The single-device template carries the entire camera transform on this layer.
-    if len(data['layers'])==1 and data['layers'][0]['id']=='device':
+    if master is None and len(data['layers'])==1 and data['layers'][0]['id']=='device':
         poses={(k[1],k[2],k[3] if len(k)>3 else 1,k[5] if len(k)>5 else 0,k[6] if len(k)>6 else 0)
                for k in data['layers'][0]['keys']}
         if (len(poses)>1) != (data['cameraMode']=='motion'):
             raise ValueError('整机关键帧与已选镜头不一致，请按分镜调整 device 层，保留屏内动效。')
     template=template.replace('__STAGE_COLOR__',data['background'])
+    if master is not None:
+        from export_master import write
+        write(template.replace('__SCORE__',json.dumps(data,ensure_ascii=False,allow_nan=False).replace('<',r'\u003c')),master,dst)
+        return
     dst.write_text(template.replace('__SCORE__',json.dumps(data,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c')),encoding='utf8')
     print(dst,dst.stat().st_size,'bytes',len(ids),'layers')
 if __name__=='__main__':
     sys.dont_write_bytecode=True
-    build(*sys.argv[1:])
+    import argparse
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('src')
+    p.add_argument('dst')
+    p.add_argument('--screen',type=Path,help='仅干净全屏图层，附带交互清单 JSON')
+    args=p.parse_args()
+    build(args.src,args.dst,master=json.loads(args.screen.read_text(encoding='utf-8-sig')) if args.screen else None)

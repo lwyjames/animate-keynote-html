@@ -2,9 +2,13 @@
 
 运行 scripts/build.py 输入.json 输出.html。HTML 内含素材、时间表和播放器，默认自动播放一次，停在最后。用 ?t=3.25 暂停打开第 3.25 秒。window.demo.ready 为真后可调用 seek(秒)、play()、pause()、replay()，读取 time、duration、fps、playing。不要叠加 CSS transition 或独立计时器。
 
-## 使用条件
+## 选择构建路径
 
-先让用户选定背景和镜头，再确认总时长、分镜与机框，核对每镜用户截图，并完成相关系统动效的工程解析、录屏分析或库条目核对。只把截图及授权的非录屏素材加入 assets。录屏画面、音轨、截图帧和录屏裁片都不打包。assets/start.json 仅演示时间表结构。把 confirmed-device.png 换为用户截图与已确认机框的合成图，按实际比例填写 size，按确认的分镜替换示例的时长与时间点。禁止生成替代 UX。按 [动态内容增补](dynamic-content.md) 使用有依据的可变值或用户明确指定的文案。text、type、number 不用于虚构缺失界面。整组瞬切可用 contentEvents。title 元数据只用于浏览器标签页。
+仅制作干净屏幕或交接操作事件时先读[屏内交互母版](screen-master.md)。使用带 --screen 的构建命令或自定义播放器封装。以下舞台必选项、整机图、模拟白点和快速对照只用于发布会表达。普通两参数命令、机框合图与 quick.py 的输出不直接充当纯屏幕。
+
+## 发布会舞台使用条件
+
+仅对舞台版先让用户选定背景和镜头，再确认总时长、分镜与机框，核对每镜用户截图，并完成相关系统动效的工程解析、录屏分析或库条目核对。只把截图及授权的非录屏素材加入 assets。录屏画面、音轨、截图帧和录屏裁片都不打包。assets/start.json 仅演示时间表结构。把 confirmed-device.png 换为用户截图与已确认机框的合成图，按实际比例填写 size，按确认的分镜替换示例的时长与时间点。禁止生成替代 UX。按 [动态内容增补](dynamic-content.md) 使用有依据的可变值或用户明确指定的文案。text、type、number 不用于虚构缺失界面。整组瞬切可用 contentEvents。title 元数据只用于浏览器标签页。
 
 ## 小白点绘制
 
@@ -24,7 +28,7 @@
 
 ## 数据
 
-- 顶层必填 duration（秒）、background（纯黑 `#000000` 或纯白 `#FFFFFF`）、cameraMode（带运镜 `motion` 或固定镜头 `fixed`）。后两项只能按用户选择填写，旧项目也须核实后回填。模板留空，带运镜时为整机添加相应关键帧，固定镜头时锁定整机变换。可选 title、width、height、fps（默认 30，用于逐帧和导出）、assets（名称到本地 PNG、JPEG、SVG、WebP、AVIF 路径的映射）。SVG 必须自包含。实际播放按浏览器刷新推进。
+- 舞台工程顶层必填 duration（秒）、background（纯黑 `#000000` 或纯白 `#FFFFFF`）、cameraMode（带运镜 `motion` 或固定镜头 `fixed`）。后两项只能按用户选择填写，旧项目也须核实后回填。模板留空，带运镜时为整机添加相应关键帧，固定镜头时锁定整机变换。可选 title、width、height、fps（默认 30，用于逐帧和导出）、assets（名称到本地 PNG、JPEG、SVG、WebP、AVIF 路径的映射）。SVG 必须自包含。实际播放按浏览器刷新推进。
 - layers 依次从底到顶。图层字段 id 唯一、size 为 [宽,高]、keys 为递增关键帧数组。可选 asset 引用素材名，text 为纯文字，style 是驼峰 CSS 属性映射，children 为子层数组。图片默认拉伸到容器，先配齐比例或用 backgroundSize 和 backgroundPosition。style 不要覆盖播放器自身的 transform、opacity、clipPath 或定位属性。容器裁切可用 overflow hidden 和 borderRadius。type 为 [起始秒,结束秒] 时对 text 逐字显示，固定左边界并预排换行。
 - 关键帧为 [秒, x, y, 缩放, 透明度, Y轴旋转角, 平面旋转角, 从左可见百分比, 到达此帧的缓动]。只需前三项。坐标相对父层中心，右下为正。省略项每帧独立回到 1、1、0、0、100、smooth。还可选 in、out、linear、hold。首帧前保持首值，末帧后保持末值。隐入和退出要明确透明度零的时间点。影子放在圆角裁切层之外。
 - 以 440×744 屏幕为例，点击 (320,550) 的触点在屏幕子层用 (100,178)。推近时令父层移动到 (-100z,-178z)，触点就在舞台中央。高分屏素材按逻辑尺寸布局。以完整设备为素材时先测开孔映射。

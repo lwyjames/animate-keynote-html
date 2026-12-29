@@ -1,5 +1,5 @@
 """Smoke-test, sample and optionally encode deterministic frames from player.html."""
-import argparse,shutil,subprocess
+import argparse,os,shutil,subprocess
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 p=argparse.ArgumentParser()
@@ -11,8 +11,10 @@ p.add_argument('--mp4',type=Path,help='silent H.264, at --width and score fps')
 a=p.parse_args()
 a.out.mkdir(parents=True,exist_ok=True)
 with sync_playwright() as pw:
-    try:b=pw.chromium.launch()
+    custom=os.environ.get("CHROMIUM_PATH")
+    try:b=pw.chromium.launch(executable_path=custom) if custom else pw.chromium.launch()
     except Exception:
+        if custom:raise
         exe=shutil.which('google-chrome') or shutil.which('chromium')
         if not exe:raise
         b=pw.chromium.launch(executable_path=exe)

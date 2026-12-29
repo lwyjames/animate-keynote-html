@@ -1,0 +1,72 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Keynote 分层预演</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;align-content:center;background:#161719;color:#efeff0;font:15px/1.5 system-ui,sans-serif}main{width:min(96vw,1800px);margin:20px auto}header,.tools,nav{display:flex;gap:10px;align-items:center;flex-wrap:wrap}header{justify-content:space-between;margin-bottom:14px}b{font-size:1.18rem}small,footer{color:#afb1b4}canvas{width:100%;max-height:70vh;object-fit:contain;background:black;display:block;cursor:pointer}canvas:fullscreen{height:100vh;max-height:none}button,input{cursor:pointer;accent-color:#ffd068}input{flex:1;min-width:95px}button{border:none;border-radius:8px;padding:8px 12px;color:inherit;background:#303136}button:hover{background:#4a4b4e}button[aria-current=true],#play{color:#27231d;background:#ffd068}time{font-variant-numeric:tabular-nums}.tools{margin:12px 0}nav{justify-content:center;font-size:13px}p{min-height:1.5em;text-align:center;white-space:pre-line}footer{text-align:center;font-size:13px}
+</style><main><header><b></b><small>图层预演　以 Mac 上的实际放映为准</small></header>
+<canvas id="view"></canvas>
+<div class="tools"><button id="play">播放</button><button id="again">重播</button>
+<input type="range" id="range" min="0" step="1" value="0" aria-label="预演进度"><time></time><button id="mute" hidden>静音</button><button id="fs">全屏</button></div>
+<nav></nav><p></p><footer></footer></main>
+<script>
+'use strict';
+(()=>{
+const {title,width,height,frames,audio,credit,ms}=__PLAN__;
+const $=q=>document.querySelector(q),c=$('#view'),g=c.getContext('2d'),bar=$('#range'),pics={},buttons=[];
+const mix=document.createElement('canvas');mix.width=width;mix.height=height;
+const mg=mix.getContext('2d');let mixed=-1;
+const sound=audio?new Audio(audio):null;
+let t=0,started=0,raf=0,ready=false,running=false;
+c.width=width;c.height=height;bar.max=ms;$('b').textContent=title+'  ·  '+width+' × '+height;
+$('footer').textContent=credit;
+function draw(u){
+ t=Math.max(0,Math.min(ms,u));if(!ready)return;
+ let i=0;while(frames[i+1]&&frames[i+1][0]<=t)i++;
+ const [at,hold,duration,id,notes,rows,fx]=frames[i];
+ const next=frames[i+1]?.[5]||rows;
+ const f=duration?Math.max(0,Math.min(1,(t-at-hold)/duration)):0;
+ const p=fx==='magic'?f*f*(3-2*f):f;
+ function paint(row){
+   const [k,x,y,w,h,a]=row;g.globalAlpha=a/100;g.drawImage(pics[k],x,y,w,h)
+ }
+ g.clearRect(0,0,width,height);
+ if(fx==='dissolve'&&p>0){
+    rows.forEach(paint);
+    if(mixed!==i){
+       mg.clearRect(0,0,width,height);
+       for(let [k,x,y,w,z,a] of next){mg.globalAlpha=a/100;mg.drawImage(pics[k],x,y,w,z)}
+       mixed=i;
+    }
+    g.globalAlpha=p;g.drawImage(mix,0,0);
+ }else{
+   for(const k of new Set([...rows,...next].map(a=>a[0]))){
+     let a=rows.find(v=>v[0]===k),b=next.find(v=>v[0]===k);
+     if(!a)a=[...b.slice(0,5),0];if(!b)b=[...a.slice(0,5),0];
+     paint([k,...a.slice(1).map((v,j)=>v+(b[j+1]-v)*p)]);
+   }
+ }
+ g.globalAlpha=1;bar.value=t;$('time').textContent=(t/1000).toFixed(2)+' / '+(ms/1000).toFixed(2)+' s';
+ $('p').textContent=notes;buttons.forEach((btn,j)=>btn.setAttribute('aria-current',i===j));
+}
+function stop(){running=false;cancelAnimationFrame(raf);sound?.pause();$('#play').textContent='播放'}
+function tick(){
+ if(!running)return;const now=performance.now();
+ if(sound&&!sound.paused&&!sound.ended&&sound.readyState>=2)started=now-sound.currentTime*1000;
+ draw(now-started);if(t>=ms)stop();else raf=requestAnimationFrame(tick)
+}
+function play(){
+ if(!ready||running)return;if(t>=ms)draw(0);
+ started=performance.now()-t;running=true;$('#play').textContent='暂停';
+ if(sound&&!(t>=sound.duration*1000)){sound.currentTime=t/1000;sound.play().catch(e=>{if(e.name!=='AbortError')$('footer').textContent='参考音频播放失败，请检查浏览器格式支持。'})}
+ tick()
+}
+function seek(sec){stop();draw(sec*1000)}
+function replay(){seek(0);play()}
+frames.forEach(([at,h,d,id,n,r,f,cue],i)=>{const btn=document.createElement('button');btn.textContent=(i+1)+'  '+id+(cue?' · 点按':'');btn.title=cue;btn.onclick=()=>seek(at/1000);$('nav').appendChild(btn);buttons.push(btn)});
+bar.oninput=()=>seek(+bar.value/1000);$('#play').onclick=c.onclick=()=>running?stop():play();$('#again').onclick=replay;
+$('#fs').onclick=()=>c.requestFullscreen?.();if(!c.requestFullscreen)$('#fs').hidden=true;
+if(sound){$('#mute').hidden=false;$('#mute').onclick=()=>{sound.muted=!sound.muted;$('#mute').textContent=sound.muted?'有声':'静音'}}
+window.demo={get ready(){return ready},get time(){return t/1000},get duration(){return ms/1000},get playing(){return running},seek,play,pause:stop,replay};
+Promise.all([...new Set(frames.flatMap(r=>r[5].map(a=>a[0])))].map(k=>{const obj=pics[k]=new Image();obj.src='Assets/'+k;return obj.decode()}))
+.then(()=>{ready=true;draw(0)}).catch(()=>{$('p').textContent='图片载入失败，请保留解压后的文件夹结构。'});
+})();
+</script></html>
