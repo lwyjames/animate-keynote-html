@@ -4,6 +4,14 @@
 
 ## [Unreleased]
 
+### 2026-12-29 · 参考还原、动效原创与混合编排 RC2
+
+- [单项候选 ZIP · RC2](https://github.com/lwyjames/animate-keynote-html/raw/refs/heads/main/downloads/animate-keynote-html-20261229-rc2.zip) · [校验值与上一版](https://github.com/lwyjames/animate-keynote-html/blob/main/downloads/README.md)。保留 RC1 文件和原有入门练习。双平台真实导入与调用尚待验证。
+- 区分录屏用途，按动作选择参考还原或明确委托的原创设计。混合项目可在同一画面分工，沿用同一份分镜和母版。局部修改后复核未改动作和交接处。
+- 增加[混合计划检查](references/mixed-flow.md)和[示例](examples/mix-plan.json)，校验显式声明的时间、触发、控制范围和交接。现有播放器、渲染命令、母版协议和项目库写入规则不变。
+- 在影响后续推荐且理由未知时，允许简短询问一次选案原因。仅在已授权的范围内保留选择依据。
+- [基础版](docs/发布会HTML动画制作工作流指导书.md)补齐三种场景的素材与提问，校正示例时段。[进阶版](docs/发布会HTML动画制作工作流指导书（进阶版）.md)补充同镜并行、前后交接和局部返修。
+
 ### 2026-12-29 · 新手体验 RC1
 
 - 首页提供[单项候选 ZIP](https://github.com/lwyjames/animate-keynote-html/raw/refs/heads/main/downloads/animate-keynote-html-20261229-rc1.zip)、两个平台的导入入口及两轮练习。候选包通过离线检查，尚未经两端真实账号验收。

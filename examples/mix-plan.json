@@ -1,0 +1,154 @@
+{
+  "note": "仅供结构检查的虚构计划。时间、触点和参考编号均为示例，不是录屏证据，不入库。",
+  "duration": 3,
+  "actions": [
+    {
+      "id": "open",
+      "row": "S01-01",
+      "mode": "R",
+      "t": [
+        0.2,
+        1
+      ],
+      "writes": [
+        "D01.panel.progress"
+      ],
+      "kind": "tap",
+      "event": "E001",
+      "gesture": "G01",
+      "entry": {
+        "panel": "closed"
+      },
+      "exit": {
+        "panel": "open",
+        "focus": "hours"
+      },
+      "source": {
+        "kind": "capture",
+        "id": "SYNTHETIC-STRUCTURE-ONLY",
+        "span": [
+          3.2,
+          4
+        ]
+      }
+    },
+    {
+      "id": "ticks",
+      "row": "S01-02",
+      "mode": "O",
+      "t": [
+        0.5,
+        1
+      ],
+      "writes": [
+        "D01.ticks.opacity"
+      ],
+      "entry": {
+        "ticks": "hidden"
+      },
+      "exit": {
+        "ticks": "visible"
+      },
+      "kind": "tap",
+      "intent": {
+        "authority": "虚构示例，仅演示结构。仅授权此项变化。",
+        "verb": "逐一显示刻度",
+        "middle": "前半段刻度先显示",
+        "focus": "看清整条时间轴",
+        "negative": "全部刻度同时出现",
+        "allowed": [
+          "D01.ticks.opacity"
+        ]
+      },
+      "event": "E001",
+      "gesture": "G01"
+    },
+    {
+      "id": "highlight",
+      "row": "S02-01",
+      "mode": "O",
+      "t": [
+        1,
+        2
+      ],
+      "writes": [
+        "D01.rain.emphasis"
+      ],
+      "entry": {
+        "panel": "open",
+        "focus": "hours",
+        "ticks": "visible"
+      },
+      "exit": {
+        "panel": "open",
+        "focus": "hours"
+      },
+      "kind": "auto",
+      "intent": {
+        "authority": "虚构示例，仅演示结构。仅授权此项变化。",
+        "verb": "强调首个降雨时段再复原",
+        "middle": "首个降雨时段突出，其余刻度保持原样",
+        "focus": "看清几点下雨",
+        "negative": "面板还没停稳就强调",
+        "allowed": [
+          "D01.rain.emphasis"
+        ]
+      }
+    },
+    {
+      "id": "close",
+      "row": "S03-01",
+      "mode": "R",
+      "t": [
+        2,
+        2.5
+      ],
+      "writes": [
+        "D01.panel.progress"
+      ],
+      "kind": "tap",
+      "event": "E002",
+      "gesture": "G02",
+      "entry": {
+        "panel": "open",
+        "focus": "hours"
+      },
+      "exit": {
+        "panel": "closed"
+      },
+      "source": {
+        "kind": "capture",
+        "id": "SYNTHETIC-STRUCTURE-ONLY",
+        "span": [
+          7,
+          7.5
+        ]
+      }
+    }
+  ],
+  "links": [
+    {
+      "to": "highlight",
+      "keys": [
+        "panel",
+        "focus"
+      ],
+      "from": "open"
+    },
+    {
+      "to": "highlight",
+      "keys": [
+        "ticks"
+      ],
+      "from": "ticks"
+    },
+    {
+      "to": "close",
+      "keys": [
+        "panel",
+        "focus"
+      ],
+      "from": "highlight"
+    }
+  ]
+}

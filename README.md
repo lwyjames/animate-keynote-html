@@ -1,8 +1,8 @@
 # 演示动画
 
-先排三镜，再把最后一镜延长一秒。
+按录屏还原已有动作，或根据静态界面原创动效。两者可以在同一镜头先后衔接，也可以同时发生。
 
-**[下载候选安装包 ZIP](https://github.com/lwyjames/animate-keynote-html/raw/refs/heads/main/downloads/animate-keynote-html-20261229-rc1.zip)**　·　**[工作流指导书](docs/发布会HTML动画制作工作流指导书.md) · [进阶版](docs/发布会HTML动画制作工作流指导书（进阶版）.md)**
+**[下载候选安装包 ZIP · RC2](https://github.com/lwyjames/animate-keynote-html/raw/refs/heads/main/downloads/animate-keynote-html-20261229-rc2.zip)**　·　**[工作流指导书](docs/发布会HTML动画制作工作流指导书.md) · [进阶版](docs/发布会HTML动画制作工作流指导书（进阶版）.md)**
 
 无需 GitHub 账号。下载后保留完整 ZIP。此包已做离线检查，ChatGPT 和 WorkBuddy 的实际导入均待验证。
 
@@ -39,11 +39,17 @@
 
 需要源码时，选 main 分支的 Code → Download ZIP。源码包和上面的单项候选包用途不同。仅阅读指导书或做文字练习，无需配置本地制作工具。
 
-## 试一句
+## 按动作说明要求
 
-> 请做 6 秒发布会演示，纯黑背景，固定镜头。点开清单后停留 2 秒。打开动作按录屏还原，勾选后的短暂强调请原创。先列分镜和缺少的素材。
+| 你想怎么做 | 直接这样说 |
+| --- | --- |
+| 参考还原 | “面板打开、收起都按录屏原速，保留原有回弹。” |
+| 动效原创 | “根据这组界面原创展开过程，先显示刻度，再强调首个降雨时段。” |
+| 混合编排 | “面板运动按录屏，刻度如何显现由你设计。只点一次，面板停稳后再强调降雨。” |
 
-录屏用于行为依据。正式屏幕用同版 SVG 和 PNG。机框与单供组件由项目提供，嵌在原稿的系统栏保留原位。只做屏内母版可以跳过舞台两项选择。默认静音。Mac 预演可按需使用用户提供并授权的对词音轨。
+[查看三种情况的素材和完整提问](docs/发布会HTML动画制作工作流指导书.md#1-发起演示确认时长和分镜) · [怎样衔接、同时变化或只改一段](docs/发布会HTML动画制作工作流指导书（进阶版）.md#开始前--参考还原动效原创与混合编排)
+
+有录屏时请注明用来说明流程，还是要还原其中的动作。没有录屏也能先排分镜。正式屏幕用同版 SVG 和 PNG。机框与单供组件由项目提供，嵌在原稿的系统栏保留原位。只做屏内母版可以跳过舞台两项选择。默认静音。Mac 预演可按需使用用户提供并授权的对词音轨。
 
 ## 运行与依赖
 
@@ -57,6 +63,14 @@
 | [多端交接](references/screen-master.md) | 协议与读取器随附，其他工作流可选。单供组件可按项目规范定位 |
 
 ## 独立检查
+
+[参考还原](references/reference-restoration.md)、[动效原创](references/original-design.md)与[混合编排](references/mixed-flow.md)沿用现有屏内母版格式。混合计划的结构检查只用 Python 标准库。以下[虚构示例](examples/mix-plan.json)仅用于维护者复测，包含两项还原、两项原创和三处交接。无需使用者填写计划。
+
+```sh
+python3 scripts/check_mix.py examples/mix-plan.json
+```
+
+结构检查无法核实来源真实性、动作是否按意图呈现或交接画面是否连贯。请另看实际过程帧。
 
 ```sh
 python3 scripts/motion_bank.py check assets/发布会系统动效库.json

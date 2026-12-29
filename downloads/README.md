@@ -1,14 +1,14 @@
-# 演示动画 · 2026-12-29 RC1
+# 演示动画 · 2026-12-29 RC2
 
-[下载单项候选包](https://github.com/lwyjames/animate-keynote-html/raw/refs/heads/main/downloads/animate-keynote-html-20261229-rc1.zip)　·　[安装入口和两轮练习](../README.md)　·　[工作流指导书](../docs/发布会HTML动画制作工作流指导书.md)
+[下载 RC2 单项候选包](https://github.com/lwyjames/animate-keynote-html/raw/refs/heads/main/downloads/animate-keynote-html-20261229-rc2.zip) · [安装与首次修改](../README.md) · [基础版指导书](../docs/发布会HTML动画制作工作流指导书.md) · [进阶版指导书](../docs/发布会HTML动画制作工作流指导书（进阶版）.md)
 
-候选包已做离线结构、中文名称读取与配套文件检查。ChatGPT、WorkBuddy 的实际上传、启用和首次调用待确认。请先审核来源，遵守所在工作区的上传要求。
+**建议新用户选择 RC2。** 增加分动作还原、原创设计和混合编排。已通过离线结构与示例检查。ChatGPT、WorkBuddy 实际上传和首次调用仍待验证。请核对来源和工作区上传要求。
 
-| 校验项 | 结果 |
-| --- | --- |
-| ZIP 大小 | 350,127 字节 |
-| 单一顶层目录 | `animate-keynote-html/` |
-| 包内文件数 | 60 |
-| SHA-256 | `26033f823e4b0e6931ec3267e96d2161a49623041c66eda2f0efa6b1d06c0465` |
+| 版本 | 字节 | 文件数 | SHA-256 |
+| --- | ---: | ---: | --- |
+| [RC2](https://github.com/lwyjames/animate-keynote-html/raw/refs/heads/main/downloads/animate-keynote-html-20261229-rc2.zip) | 365,664 | 65 | `55dfd0e188d2e296db74e361171f023c15f7baa3d74d5cc6e22bb08da058892e` |
+| [RC1 · 旧版](https://github.com/lwyjames/animate-keynote-html/raw/refs/heads/main/downloads/animate-keynote-html-20261229-rc1.zip) | 350,127 | 60 | `26033f823e4b0e6931ec3267e96d2161a49623041c66eda2f0efa6b1d06c0465` |
 
-包内含本次的指导书和配套资源，未重复打入 downloads 或仓库管理文件。为兼容本地读取器，仅在候选包的 `agents/openai.yaml` 产品清单中省略 `api`，保留原有中文显示名、ChatGPT、Codex 和 Atlas 声明。仓库源码的平台声明保持原样。下载不会自动更新已经安装的副本。
+每包只有一个 `animate-keynote-html/` 目录，内含指导书和配套文件。为兼容本地读取器，候选包仅在 `agents/openai.yaml` 的产品清单中省略 `api`，仓库源码声明不变。已安装的副本不会自动更新。
+
+如需回看上一版，使用 [RC1 源码与旧版文档](https://github.com/lwyjames/animate-keynote-html/tree/886ea93d3e5eec5162d68a26dd5b56a3399a5ada)。更新前请保留旧包和项目原稿。新检查工具不会改写已有母版、录屏或动效库。
