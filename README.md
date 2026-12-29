@@ -1,8 +1,43 @@
 # 演示动画
 
+先排三镜，再把最后一镜延长一秒。
+
+**[下载候选安装包 ZIP](https://github.com/lwyjames/animate-keynote-html/raw/refs/heads/main/downloads/animate-keynote-html-20261229-rc1.zip)**　·　**[工作流指导书](docs/发布会HTML动画制作工作流指导书.md) · [进阶版](docs/发布会HTML动画制作工作流指导书（进阶版）.md)**
+
+无需 GitHub 账号。下载后保留完整 ZIP。此包已做离线检查，ChatGPT 和 WorkBuddy 的实际导入均待验证。
+
+### 1　选择你使用的平台
+
+- [ChatGPT](https://help.openai.com/en/articles/20001066-skills-in-chatgpt)　插件（Plugins）→ Skills → 添加（Add）→ 从电脑上传。确认来源可信，按提示选包，查看扫描结果。
+- [WorkBuddy](https://www.codebuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Skills-Market)　技能 → 添加技能 → 上传技能。导入后在“已安装”里确认已开启。
+
+找不到上传入口，先确认账号权限。若平台不接受这个 ZIP，保留提示和文件名反馈给维护者。不用反复下载或手动改包。
+
+### 2　第一次使用
+
+新开对话，选择「演示动画」。若只显示英文，找 `animate-keynote-html`。发送下面这句，有调用提示时核对名称。
+
+```text
+做一段 6 秒的清单操作演示，纯黑背景、固定镜头。前 2 秒展示清单，接着用 2 秒勾选第一项并显示结果，最后停留 2 秒。先列三镜、素材缺口和待确认动作，不生成成片。
+```
+
+### 3　第一次修改
+
+在同一对话接着发。
+
+```text
+只把最后一镜多停 1 秒，前两镜的时间不动。
+```
+
+总时长从 6 秒到 7 秒。前两镜不动，最后一镜由 2 秒延至 3 秒。本轮先看文字分镜。
+
+**练习素材**　[播放 6 秒初版](https://github.com/lwyjames/animate-keynote-html/raw/refs/heads/main/docs/practice/list-6s.mp4) · [播放 7 秒修改版](https://github.com/lwyjames/animate-keynote-html/raw/refs/heads/main/docs/practice/list-7s.mp4)
+
+## 更多用法和本地运行说明
+
 把操作流程与同版 UX 做成可离线播放、可按镜号修改的演示。目录名为 `animate-keynote-html`。保留全部相对路径，按宿主支持的方式导入 [SKILL.md](SKILL.md) 所在目录。仅具对话能力时可以梳理分镜，执行构建、检查和导出需文件与脚本环境。
 
-**[工作流指导书（基础版）](docs/发布会HTML动画制作工作流指导书.md) · [进阶版](docs/发布会HTML动画制作工作流指导书（进阶版）.md)**　先排三镜，再选纯屏或舞台的验收步骤。
+需要源码时，选 main 分支的 Code → Download ZIP。源码包和上面的单项候选包用途不同。仅阅读指导书或做文字练习，无需配置本地制作工具。
 
 ## 试一句
 

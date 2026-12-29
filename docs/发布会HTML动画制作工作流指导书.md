@@ -12,9 +12,13 @@
 
 没有原稿也能先排时长。复制下句，第一轮只做文字分镜。
 
+[播放 6 秒初版](https://github.com/lwyjames/animate-keynote-html/raw/refs/heads/main/docs/practice/list-6s.mp4) · [播放 7 秒修改版](https://github.com/lwyjames/animate-keynote-html/raw/refs/heads/main/docs/practice/list-7s.mp4)。这两段是可供核对节奏的静音样片，打开就能看。想自己试做，可取用[勾选前](https://github.com/lwyjames/animate-keynote-html/raw/refs/heads/main/docs/practice/before.png) · [勾选后](https://github.com/lwyjames/animate-keynote-html/raw/refs/heads/main/docs/practice/after.png)两张示意图。
+
 > 做一段 6 秒的清单操作演示，纯黑背景、固定镜头。前 2 秒展示清单，接着用 2 秒勾选第一项并显示结果，最后停留 2 秒。先列三镜、素材缺口和待确认动作，不生成成片。
 
 **第一次修改**　“只把最后一镜多停 1 秒，前两镜的时间不动。” 核对结果应为 7 秒，前两镜仍为 0–2 秒、2–4 秒，末镜为 4–7 秒。要开始制作，再按下方清单提供所选路径的素材。
+
+**想把这次修改做成视频？** 可以附上两张示意图，接着说“用这两张图做纯黑背景、固定镜头的练习片。第 3 秒点第一项左边的方框，保留白色触点。给我 6 秒和 7 秒两个静音版本。”若当前环境只能给分镜，先对照两段样片检查停留时间。
 
 ## 0. 新建舞台时选择背景和镜头（两项必选）
 
