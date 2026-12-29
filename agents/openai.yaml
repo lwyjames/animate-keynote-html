@@ -1,6 +1,6 @@
 interface:
   display_name: 演示动画
-  short_description: 按动作还原、原创或混合编排，制作屏内母版、发布会 HTML、静音 MP4 和 Mac Keynote 生成包
+  short_description: 按动作还原、原创或混合编排，制作屏内母版、发布会 HTML、静音 MP4 和可编辑的原生 Keynote 文稿
   default_prompt: 请用 $animate-keynote-html 核对操作与 UX，按需交付纯屏母版或发布会动画。
   icon_small: assets/icon.svg
   icon_large: assets/icon.svg

@@ -4,6 +4,13 @@
 
 ## [Unreleased]
 
+### 2026-12-29 · 原生 Keynote 交付修正 RC3
+
+- [单项候选 ZIP · RC3](https://github.com/lwyjames/animate-keynote-html/raw/refs/heads/main/downloads/animate-keynote-html-20261229-rc3.zip) · [校验值与历史版本](https://github.com/lwyjames/animate-keynote-html/blob/main/downloads/README.md)。保留 RC1 和 RC2。已安装的副本需手动更新。
+- [基础版](docs/发布会HTML动画制作工作流指导书.md#原生-keynote)增加直接委托与环境条件。[进阶版](docs/发布会HTML动画制作工作流指导书（进阶版）.md#七原生-keynote)增加独立换图、原生过渡、自动播放与现场点按的局部修改示例。
+- 同步修正公开版的交付规则和工具说明。明确要求原生文稿时优先直接交付可编辑的 `.key`，无法直出先说明原因，经同意才改交 Mac 生成包。未指定格式仍默认离线 HTML。
+- 本次未新增原生文稿生成引擎。生成包检查、文稿编辑和目标机放映分别验收。双平台实际导入和调用尚待验证。
+
 ### 2026-12-29 · 参考还原、动效原创与混合编排 RC2
 
 - [单项候选 ZIP · RC2](https://github.com/lwyjames/animate-keynote-html/raw/refs/heads/main/downloads/animate-keynote-html-20261229-rc2.zip) · [校验值与上一版](https://github.com/lwyjames/animate-keynote-html/blob/main/downloads/README.md)。保留 RC1 文件和原有入门练习。双平台真实导入与调用尚待验证。

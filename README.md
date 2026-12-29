@@ -2,7 +2,7 @@
 
 按录屏还原已有动作，或根据静态界面原创动效。两者可以在同一镜头先后衔接，也可以同时发生。
 
-**[下载候选安装包 ZIP · RC2](https://github.com/lwyjames/animate-keynote-html/raw/refs/heads/main/downloads/animate-keynote-html-20261229-rc2.zip)**　·　**[工作流指导书](docs/发布会HTML动画制作工作流指导书.md) · [进阶版](docs/发布会HTML动画制作工作流指导书（进阶版）.md)**
+**[下载候选安装包 ZIP · RC3](https://github.com/lwyjames/animate-keynote-html/raw/refs/heads/main/downloads/animate-keynote-html-20261229-rc3.zip)**　·　**[工作流指导书](docs/发布会HTML动画制作工作流指导书.md) · [进阶版](docs/发布会HTML动画制作工作流指导书（进阶版）.md)**
 
 无需 GitHub 账号。下载后保留完整 ZIP。此包已做离线检查，ChatGPT 和 WorkBuddy 的实际导入均待验证。
 
@@ -51,6 +51,12 @@
 
 有录屏时请注明用来说明流程，还是要还原其中的动作。没有录屏也能先排分镜。正式屏幕用同版 SVG 和 PNG。机框与单供组件由项目提供，嵌在原稿的系统栏保留原位。只做屏内母版可以跳过舞台两项选择。默认静音。Mac 预演可按需使用用户提供并授权的对词音轨。
 
+## 需要可编辑的 Keynote 文稿
+
+请明确要直接交付 `.key`，说清哪些对象要能单独替换，选择自动播放或现场点按。先确认当前环境能否生成并核对文稿。若不能，先了解缺项，再决定是否接受需要自己在 Mac 上运行的生成包。
+
+[第一次委托](docs/发布会HTML动画制作工作流指导书.md#原生-keynote) · [只改停留、保留转场和点按](docs/发布会HTML动画制作工作流指导书（进阶版）.md#七原生-keynote)
+
 ## 运行与依赖
 
 | 任务 | 按需准备 |
@@ -59,7 +65,7 @@
 | [双格式核验](references/paired-ux.md) 与长图 | Pillow，SVG 渲染使用 resvg、rsvg-convert 或 Inkscape 等可用后端，需匹配字体 |
 | [动效复用](references/motion-bank.md) | [只读初始库](assets/发布会系统动效库.json)，真实录屏分析需 FFmpeg 和 ffprobe，工程核对见 [AEP](references/aep.md) |
 | [试播与导出](references/review.md) | Node.js 18+ 核对时钟，Python Playwright 和 Chromium 试播，可用 CHROMIUM_PATH 指定程序。静音 MP4 另需支持 libx264 的 FFmpeg |
-| [Mac Keynote](references/keynote-mac.md) | Python、Pillow、Bash 制作生成包。运行需要装有 Keynote 的 Mac 并允许自动化 |
+| [原生 Keynote](references/keynote-mac.md) | 直接交付需要可用的原生文稿制作工具。随附的 Mac 自动化方案用 Python、Pillow 和 Bash 备料，实际生成需要装有 Keynote 的 Mac 和自动化权限。放映在目标电脑上复核 |
 | [多端交接](references/screen-master.md) | 协议与读取器随附，其他工作流可选。单供组件可按项目规范定位 |
 
 ## 独立检查
