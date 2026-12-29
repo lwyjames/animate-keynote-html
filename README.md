@@ -2,7 +2,7 @@
 
 把操作流程与同版 UX 做成可离线播放、可按镜号修改的演示。目录名为 `animate-keynote-html`。保留全部相对路径，按宿主支持的方式导入 [SKILL.md](SKILL.md) 所在目录。仅具对话能力时可以梳理分镜，执行构建、检查和导出需文件与脚本环境。
 
-**[工作流指导书（基础版）](docs/发布会HTML动画制作工作流指导书.md) · [进阶版](docs/发布会HTML动画制作工作流指导书（进阶版）.md)**　从三镜分镜开始，分别核对屏内母版和发布会舞台。
+**[工作流指导书（基础版）](docs/发布会HTML动画制作工作流指导书.md) · [进阶版](docs/发布会HTML动画制作工作流指导书（进阶版）.md)**　先排三镜，再选纯屏或舞台的验收步骤。
 
 ## 试一句
 
@@ -37,4 +37,4 @@ python3 scripts/check.py stage.html --width 1280 --out frames
 
 独立渲染屏幕时按 [母版封装](references/screen-master.md) 生成无舞台工程和事件清单，再执行 `python3 scripts/build.py screen.json master.html --screen events.json`。验证触点、结果和跨设备响应。母版、舞台与原生放映分别记录验收结果。
 
-[更新记录](CHANGELOG.md) · [发行前指导书核查清单](docs/release-checklist.md)
+[更新记录](CHANGELOG.md) · [维护者 · 发行前核查清单](docs/release-checklist.md)
